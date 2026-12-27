@@ -310,6 +310,45 @@
     color:rgba(252,252,252,.42);
   }
 
+  /* ---------- why we ask (signup) ---------- */
+  .ink .why-data{
+    margin:44px 0 6px;
+    padding-top:22px;
+    border-top:1px solid var(--paper-hair);
+    text-align:start;
+  }
+  .ink .why-data-title{
+    margin:0;
+    font-size:13px; font-weight:600; letter-spacing:.02em;
+    color:var(--paper);
+  }
+  .ink .why-data-intro{
+    margin:10px 0 0;
+    font-size:12px; line-height:1.85; letter-spacing:.01em;
+    color:rgba(252,252,252,.52);
+  }
+  .ink .why-data-list{
+    display:grid;
+    grid-template-columns:max-content 1fr;
+    gap:12px 14px;
+    margin:20px 0 0;
+  }
+  .ink .why-data-list dt{
+    margin:0;
+    font-size:12px; font-weight:400; letter-spacing:.01em;
+    color:var(--muted);
+  }
+  .ink .why-data-list dd{
+    margin:0;
+    font-size:12px; line-height:1.85; letter-spacing:.01em;
+    color:rgba(252,252,252,.52);
+  }
+
+  @media (max-width:600px), (max-height:820px){
+    .ink .why-data{margin-top:28px;padding-top:16px}
+    .ink .why-data-list{gap:10px 12px;margin-top:16px}
+  }
+
   /* ---------- welcome screen ---------- */
   .welcome-screen{
     position:fixed; inset:0;
@@ -837,6 +876,25 @@
         <button class="btn-primary" id="signupBtn" onclick="doSignup()">إنشاء الحساب</button>
         <button class="btn-cancel" onclick="prevStep(2)">رجوع</button>
       </div>
+
+      <section class="why-data" aria-labelledby="whyDataTitle">
+        <h3 class="why-data-title" id="whyDataTitle">لماذا نطلب هذه البيانات</h3>
+        <p class="why-data-intro">كل خانة هنا ليها سبب، وبنستخدمها في حدود المنصة بس. الجزء الحساس منها محدش بيشوفه غيرك انت وفريق الإدارة.</p>
+        <dl class="why-data-list">
+          <dt>الاسم الرباعي</dt>
+          <dd>الاسم اللي بيظهر في حسابك، وبيستخدمه فريق المنصة عشان يتأكد إن الحساب لصاحبه لو احتجت مساعدة في حسابك.</dd>
+          <dt>الرقم القومي</dt>
+          <dd>بيساعدنا نتأكد إن كل حساب لطالب واحد حقيقي، ونمنع تكرار الحسابات. لو مش متاح معاك دلوقتي، سيب الخانة فاضية وكمّل عادي.</dd>
+          <dt>رقم الهاتف</dt>
+          <dd>عشان نوصلك بسرعة لو في حاجة محتاجة تأكيد في حسابك أو في اشتراكك، وبيستخدم كمان في استعادة الحساب.</dd>
+          <dt>البريد الجامعي</dt>
+          <dd>هو اللي بتدخل بيه على المنصة، وبيوصلك عليه أي رسالة مهمة مننا.</dd>
+          <dt>الجامعة والدور</dt>
+          <dd>عشان نعرضلك مواد كليتك ومستواك الصح، ونحدد صلاحياتك على المنصة (طالب، معيد، أو دكتور).</dd>
+          <dt>كلمة المرور</dt>
+          <dd>متخزنة مشفرة، ومحدش يقدر يشوفها، ولا فريق المنصة نفسه.</dd>
+        </dl>
+      </section>
     </div>
 
     <div class="auth-foot">ClearNote · v1.0</div>
@@ -974,9 +1032,12 @@ window.doSignup = async function () {
   const confirm = document.getElementById("su_confirmPassword").value;
   const btn = document.getElementById("signupBtn");
 
-  if (!name || !nationalId || !phone || !uniEmail || !university || !password) { setStatus("أدخل كل الحقول"); return; }
-  if (!/^[0-9]{14}$/.test(nationalId)) { setStatus("الرقم القومي لازم 14 رقم (الأرقام العربية مقبولة)"); return; }
-  if (!isValidNationalId(nationalId)) { setStatus("الرقم القومي مش مظبوط: راجع تاريخ الميلاد والأرقام"); return; }
+  if (!name || !phone || !uniEmail || !university || !password) { setStatus("أدخل كل الحقول"); return; }
+  /* الرقم القومي اختياري: لو اتكتب بنتحقق منه، ولو سايبه فاضي الحساب بيكمل عادي */
+  if (nationalId) {
+    if (!/^[0-9]{14}$/.test(nationalId)) { setStatus("الرقم القومي لازم 14 رقم (الأرقام العربية مقبولة)"); return; }
+    if (!isValidNationalId(nationalId)) { setStatus("الرقم القومي مش مظبوط: راجع تاريخ الميلاد والأرقام"); return; }
+  }
   if (!isValidMobile(phone)) { setStatus("رقم الموبايل لازم 11 رقم ويبدأ بـ 01"); return; }
   if (password !== confirm) { setStatus("كلمتا المرور غير متطابقتين"); return; }
   if (password.length < 6) { setStatus("كلمة المرور 6 أحرف على الأقل"); return; }
