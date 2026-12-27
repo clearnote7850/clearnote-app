@@ -581,11 +581,11 @@ export function canViewField(field, targetUser, viewerUid, isFollowing) {
    ============================================================ */
 /* ---- باقة المواد (صفحة الاشتراك subscription.html) ----
    سعر المادة في القائمة 15 جنيه، وبعد خصم 33% بتبقى 10 جنيه،
-   وأقل اشتراك 3 مواد = 30 جنيه. */
+   وأقل اشتراك مادة واحدة = 10 جنيه. */
 export const SUBJECT_LIST_PRICE = 15;
 export const SUBJECT_PRICE = 10;
 export const SUBJECT_DISCOUNT_PERCENT = 33;
-export const MIN_SUBJECTS = 3;
+export const MIN_SUBJECTS = 1;
 
 /* المواد المعروضة للاشتراك، مرتبة أبجدي بالإنجليزي.
    ar هو الاسم اللي بيطابق عنوان المادة في شجرة المحتوى،
