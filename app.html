@@ -616,7 +616,38 @@ function startTreeSync() {
       const m = /^content:(.+)$/.exec(cur || '');
       if (m) { renderLevel(m[1] === 'root' ? 'root' : m[1]); updateBreadcrumbs(m[1] === 'root' ? null : m[1]); }
     } catch (e) { /* ignore */ }
+    try { applyDeepLink(); } catch (e) { /* ignore */ }
   }, (e) => console.warn('content listener failed:', e));
+}
+
+/* ===== روابط الدخول: ?node= و ?subject= =====
+   الاتنين محتاجين شجرة المحتوى، والشجرة بتوصل من onSnapshot بعد التحميل.
+   فبنحفظ إن فيه لينك مستني، وبننفذه أول ما الشجرة تتملى — مش قبل كده،
+   عشان ما نستناش التحميل في الحالة العادية. */
+var deepLinkPending = false;
+function applyDeepLink() {
+  if (!deepLinkPending || !treeData.length) return;
+  deepLinkPending = false;
+  const params = new URLSearchParams(location.search);
+  const openSubject = params.get('subject');
+  const shared = params.get('node');
+  if (!openSubject && shared) {
+    const sharedNode = treeData.find(n => n.id === shared);
+    if (sharedNode) {
+      NavBack.navigate('content:root');
+      if (sharedNode.type && sharedNode.type.startsWith('module_')) handleNodeClick(sharedNode);
+      else NavBack.navigate('content:' + shared);
+      return;
+    }
+  }
+  if (openSubject) {
+    const subjectNode = treeData.find(n => n.id === openSubject);
+    if (subjectNode) {
+      NavBack.navigate('content:root');
+      NavBack.navigate('content:' + openSubject);
+      return;
+    }
+  }
 }
 
 /* ===== Init ===== */
@@ -660,23 +691,12 @@ onAuth(async (user, userData) => {
 
   renderHome();
 startPlatformSession();
-  // روابط الدخول من صفحات أخرى: ?subject=ID أو ?view=content|pomodoro
+  // روابط الدخول من صفحات أخرى: ?view=content|pomodoro فورًا، و?node / ?subject أول ما الشجرة توصل
   const params = new URLSearchParams(location.search);
-  const openSubject = params.get('subject');
   const view = params.get('view');
-  if (!openSubject) {
-    const shared = new URLSearchParams(location.search).get('node');
-    const sharedNode = shared ? treeData.find(n => n.id === shared) : null;
-    if (sharedNode) {
-      NavBack.navigate('content:root');
-      if (sharedNode.type && sharedNode.type.startsWith('module_')) handleNodeClick(sharedNode);
-      else NavBack.navigate('content:' + shared);
-    }
-  }
-  if (openSubject && treeData.find(n => n.id === openSubject)) {
-    NavBack.navigate('content:root');
-    NavBack.navigate('content:' + openSubject);
-  } else if (view === 'content') {
+  deepLinkPending = !!(params.get('node') || params.get('subject'));
+  applyDeepLink();
+  if (view === 'content') {
     NavBack.navigate('content:root');
   } else if (view === 'pomodoro') {
     NavBack.navigate('pomodoro');
