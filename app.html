@@ -242,6 +242,7 @@
 <nav class="top-navbar">
   <div class="brand">CLEAR<span>NOTE</span></div>
   <div class="spacer"></div>
+  <button class="icon-btn" onclick="copyPageLink()" aria-label="نسخ لينك الصفحة" title="نسخ لينك الصفحة"><i class="fas fa-link"></i></button>
   <button class="icon-btn" onclick="openNotifications()" style="position:relative;">
     <i class="far fa-bell"></i>
     <span class="notif-badge" id="userNotifBadge">0</span>
@@ -842,6 +843,16 @@ window.switchView = function(view) {
   if (view === 'content') { setViewUrl('content'); return NavBack.navigate('content:root'); }
   setViewUrl(view === 'pomodoro' ? 'pomodoro' : 'home');
   NavBack.navigate(view); // home أو pomodoro
+};
+
+/* نسخ لينك الصفحة الحالية (التبويب الحالي) */
+window.copyPageLink = function() {
+  const active = document.querySelector('.nav-item.active');
+  const view = active ? active.dataset.view : 'home';
+  let url = location.origin + location.pathname;
+  if (new URLSearchParams(location.search).get('node')) url += location.search;
+  else if (view && view !== 'home') url += '?view=' + view;
+  copyText(url).then(() => showToast('اتنسخ لينك الصفحة')).catch(() => window.prompt('انسخ اللينك:', url));
 };
 
 /* ===== الإشعارات =====
